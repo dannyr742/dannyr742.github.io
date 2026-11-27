@@ -34,64 +34,69 @@ After standardizing column names, correct the lead time entries, save original q
 ```python
 transactions["lead_time"] = transactions["lead_time"].replace({1400: 14, 2100: 21, 2800: 28})
 transactions["unit_price"] = transactions["unit_price"].abs()
-transactions["original_order_quantity"] = transactions["order_quantity"]
 transactions["order_quantity"] = transactions["order_quantity"].abs()
-transactions["transaction_date"] = pd.to_datetime(transactions["transaction_date"], format="%Y-%m-%d")
-
-category_columns = ["inventory_type", "stocking_type", "manufacturing_site", "division_code"]
-transactions = transactions.dropna(subset=["sku_number"]).fillna(
-    dict.fromkeys(category_columns, "Unknown")
-)
 ```
 
 ## Filter transactions and summarize each SKU
 Select finished goods made to stock, calculate sales, and summarize order quantities and lead times by SKU.
 
 ```python
-mts = transactions.loc[
-    transactions["inventory_type"].eq("FG") & transactions["stocking_type"].eq("MTS")
-].copy()
-mts["sales"] = mts["order_quantity"] * mts["unit_price"]
+mts = transactions[(transactions["inventory_type"] == "FG") & (transactions["stocking_type"] == "MTS")]
+mts.shape
+```
 
-sku_stats = mts.groupby("sku_number").agg(
-    min_quantity=("order_quantity", "min"),
-    max_quantity=("order_quantity", "max"),
-    mean_quantity=("order_quantity", "mean"),
-    median_quantity=("order_quantity", "median"),
-    var_quantity=("order_quantity", "var"),
-    std_quantity=("order_quantity", "std"),
-    mean_lead_time=("lead_time", "mean"),
+```python
+sku_stats = (
+    mts
+    .groupby("sku_number")
+    .agg(
+        min_quantity=("order_quantity", "min"),
+        max_quantity=("order_quantity", "max"),
+        mean_quantity=("order_quantity", "mean"),
+        median_quantity=("order_quantity", "median"),
+        var_quantity=("order_quantity", "var"),
+        std_quantity=("order_quantity", "std"),
+        mean_lead_time=("lead_time", "mean"),
+    )
 )
+sku_stats.round(2)
 ```
 
 ## Calculate safety stock with the normal model
 For each service level, multiply the normal z-score by the SKU's order quantity standard deviation and the square root of its mean lead time.
 
 ```python
-service_levels = [0.75, 0.90, 0.95]
-z_scores = {f"{level:.0%}": norm.ppf(level) for level in service_levels}
-lead_time_scale = np.sqrt(sku_stats["mean_lead_time"])
+z_75 = norm.ppf(0.75)
+z_90 = norm.ppf(0.90)
+z_95 = norm.ppf(0.95)
+z_75, z_90, z_95
+```
 
-safety_stock = pd.DataFrame({
-    label: z * sku_stats["std_quantity"] * lead_time_scale
-    for label, z in z_scores.items()
-})
+```python
+safety_stock = sku_stats.assign(
+    ss_75=z_75 * sku_stats["std_quantity"] * sku_stats["mean_lead_time"] ** 0.5,
+    ss_90=z_90 * sku_stats["std_quantity"] * sku_stats["mean_lead_time"] ** 0.5,
+    ss_95=z_95 * sku_stats["std_quantity"] * sku_stats["mean_lead_time"] ** 0.5,
+)
+safety_stock[["std_quantity", "mean_lead_time", "ss_75", "ss_90", "ss_95"]].round(2)
 ```
 
 ## Compare with empirical quantiles
 Estimate the same three percentiles from each SKU's observed quantities. Subtract the SKU's mean order quantity and apply the same lead time scaling.
 
 ```python
-quantiles = pd.DataFrame(
-    mts.groupby("sku_number")["order_quantity"]
-    .apply(lambda quantities: mquantiles(quantities.to_numpy(), prob=service_levels).tolist())
-    .tolist(),
-    index=sku_stats.index,
-    columns=safety_stock.columns,
+quantiles = mts.groupby("sku_number").agg(
+    q_75=("order_quantity", lambda x: mquantiles(x, prob=[0.75])[0]),
+    q_90=("order_quantity", lambda x: mquantiles(x, prob=[0.90])[0]),
+    q_95=("order_quantity", lambda x: mquantiles(x, prob=[0.95])[0]),
 )
-empirical_stock = quantiles.sub(sku_stats["mean_quantity"], axis="index").mul(
-    lead_time_scale, axis="index"
+empirical = sku_stats.assign(q_75=quantiles["q_75"], q_90=quantiles["q_90"], q_95=quantiles["q_95"])
+empirical = empirical.assign(
+    ss_emp_75=(empirical["q_75"] - empirical["mean_quantity"]) * empirical["mean_lead_time"] ** 0.5,
+    ss_emp_90=(empirical["q_90"] - empirical["mean_quantity"]) * empirical["mean_lead_time"] ** 0.5,
+    ss_emp_95=(empirical["q_95"] - empirical["mean_quantity"]) * empirical["mean_lead_time"] ** 0.5,
 )
+empirical[["mean_quantity", "q_75", "q_90", "q_95", "ss_emp_75", "ss_emp_90", "ss_emp_95"]].round(2)
 ```
 
 [View the OM 620 project on Github](https://github.com/dannyr742/OM620_Ramirez.git)
