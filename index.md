@@ -46,6 +46,10 @@ Used `Python` and `SQL` to analyze global renewable energy production and invest
 
 Analyzed **5.8 million** bike-share trips to identify rider trends and membership growth opportunities, with a goal of increasing membership rates by **10%**.
 
+### [Safety Stock for Make-to-Stock Finished Goods]({{ '/projects/om-620-safety-stock/' | relative_url }})
+
+Cleaned and analyzed 728,463 transactions to estimate SKU-level safety stock at three service levels using Python.
+
 ## Skills
 
 - **Programming and analysis:** SQL, Python (`Pandas`, `Numpy`, `Matplotlib`), R
