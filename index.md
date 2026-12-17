@@ -8,6 +8,24 @@ layout: default
 
 Data-driven analyst with a background in Mathematics and Computer Science and hands on experience supporting supply chain operations through analytics, reporting automation, and KPI tracking. Skilled in SQL, Python, and Excel-based modeling to analyze vendor performance, procurement costs, and operational efficiency. Incoming MS student in Supply Chain analytics seeking to apply data analysis and optimization techniques to improve logistics, forecasting, and supply chain performance.
 
+## Projects
+
+### [OM 621 | Transportation Cost Estimation and Forecasting]({{ '/projects/om-621-transportation-cost/' | relative_url }})
+
+Proposed a 90-day freight reporting pilot, analyzed invoice delays in Python, and built a Power BI report with a 12-month transportation cost forecast.
+
+### [Safety Stock for Make-to-Stock Finished Goods]({{ '/projects/om-620-safety-stock/' | relative_url }})
+
+Cleaned and analyzed 728,463 transactions to estimate SKU-level safety stock at three service levels using Python.
+
+### Renewable Energy Investment & Production Analysis
+
+Used `Python` and `SQL` to analyze global renewable energy production and investment patterns. Built regression models and visualizations to examine relationships between research and development investment and energy output.
+
+### Cyclistic Bike-Share Capstone Project
+
+Analyzed **5.8 million** bike-share trips to identify rider trends and membership growth opportunities, with a goal of increasing membership rates by **10%**.
+
 ## Professional Experience
 
 ### Data & Operations - San Diego Seal
@@ -35,20 +53,6 @@ Data-driven analyst with a background in Mathematics and Computer Science and ha
 ### B.S. Mathematics and Computer Science - UC San Diego
 
 *September 2020-June 2024* · Minor in Cognitive Science · CASP Scholar
-
-## Projects
-
-### Renewable Energy Investment & Production Analysis
-
-Used `Python` and `SQL` to analyze global renewable energy production and investment patterns. Built regression models and visualizations to examine relationships between research and development investment and energy output.
-
-### Cyclistic Bike-Share Capstone Project
-
-Analyzed **5.8 million** bike-share trips to identify rider trends and membership growth opportunities, with a goal of increasing membership rates by **10%**.
-
-### [Safety Stock for Make-to-Stock Finished Goods]({{ '/projects/om-620-safety-stock/' | relative_url }})
-
-Cleaned and analyzed 728,463 transactions to estimate SKU-level safety stock at three service levels using Python.
 
 ## Skills
 
