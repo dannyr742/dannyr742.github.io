@@ -11,11 +11,33 @@ This project estimates how much safety stock each to make-to-stock finished good
 - **Prepare and audit the data.** Standardize column names, correct lead times and sign errors, handle missing fields, and derive country from manufacturing site. Filter to finished goods produced for stock, then rank transactions by quantity and sales value.
 - **Estimate and compare inventory buffers.** Summarize demand variability and average lead time by SKU. Calculate safety stock at three service levels using the assignment's normal formula and an empirical quantile comparison. Recalculate the 95% estimate after excluding zero-quantity rows.
 
-## Findings so far
+## Safety Stock Calculation Workflow
+
+### Step 1. Prepare and audit the transaction data
+
+Assignment 1 established which records could support a safety stock calculation. We used the data dictionary to standardize field names, corrected lead-time entries to 14, 21, and 28 days, and handled missing SKU identifiers and reporting categories. We then filtered for finished goods made to stock and ranked transactions by order quantity and sales value to review the largest and smallest records. The resulting dataset contained 267,212 transactions for 375 SKUs.
+
+### Step 2. Turn transactions into one row per SKU
+
+For Assignment 2, Question 1, we grouped transactions by SKU and summarized the minimum, maximum, mean, median, variance, and standard deviation of order quantities, along with average lead time. This produced one row per SKU and supplied the two inputs used by the normal model: order-quantity standard deviation and average lead time.
+
+### Step 3. Calculate safety stock at three service levels
+
+For Question 2, we used the SKU-level table to estimate safety stock at 75%, 90%, and 95% service. For each SKU, we multiplied the service-level z-score by the standard deviation of order quantities and the square root of average lead time. This gave us three buffers per SKU and showed how much additional inventory a higher service target would require under the model.
+
+### Step 4. Interpret the 95% results and check zero quantities
+
+For Question 3, we identified the SKUs with the highest and lowest estimates and calculated the average across all 375 SKUs. We then repeated the 95% calculation after removing zero-quantity transactions. This checked whether those records materially changed the average buffer or which SKUs had the highest and lowest estimates.
+
+### Step 5. Compare the normal model with observed order quantities
+
+For the empirical comparison, we calculated the 75th, 90th, and 95th percentiles of each SKU’s observed order quantities, subtracted its mean order quantity, and applied the same lead-time scaling. Comparing the two sets of results SKU by SKU showed where similar overall averages could hide meaningful differences in individual inventory buffers.
+
+## Findings
 - The source contains 728,463 transactions from January 2023 through December 2025. After removing 4,109 records without a SKU, the finished goods make-to-stock subset includes 267,212 transactions, 375 SKUs, 18 known manufacturing sites, and 54 known divisions.
 - At 95% service, the normal-model estimates range from 32.94 for SKU FE8A9BBE to 353.14 units for 084B19C4. The difference shows how much the model's inventory buffers vary across SKUs.
-- Excluding zero quantity records lowers the normal-model average at 95% from 16.42 to 105.58 units. The highest and lowest ranked SKUs stay the same.
-- At 95%, the emprical estimate averages 103.06 units and is higher than the normal estimate for 276 of 375 SKUs. Among 71 higher variability SKUs with mixed lead times, the normal estimate is 41.79 units higher on average. The method comparison can therefore matter at the SKU level even when the overall averages are close.
+- Excluding zero-quantity records lowers the normal-model average at 95% from 106.42 to 105.58 units per SKU. The same SKUs retain the highest and lowest estimates.
+- At 95%, the empirical estimate averages 103.06 units and is higher than the normal estimate for 276 of 375 SKUs. Among 71 higher variability SKUs with mixed lead times, the normal estimate is 41.79 units higher on average. The method comparison can therefore matter at the SKU level even when the overall averages are close.
 
 | Service level | Normal model (avg. units per SKU) | Empirical quantiles (avg. units per SKU) |
 | --- | ---: | ---: |
